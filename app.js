@@ -1,0 +1,343 @@
+const googleSheetsWebhookUrl = "https://script.google.com/macros/s/AKfycbyZECWvBk2F6fidTg6EgZCtXquex1xvUC3UY-0VMKknWvYFHBHr20tsCY_mNuuzO-Xt/exec";
+
+let state = {
+    participant: null,
+    trials: [],
+    currentIndex: 0,
+    results: [],
+    completed: false
+};
+
+let currentSelection = {
+    correctnessRating: null,
+    userJudgedCorrect: null,
+    knewAnswerBefore: false,
+    sourceClicked: false,
+    verificationTimeMs: 0,
+    sourceOpenTimestamp: null,
+    taskStartTimestamp: null
+};
+
+function safeStorageGet(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch (e) {
+        return null;
+    }
+}
+
+function safeStorageSet(key, val) {
+    try {
+        localStorage.setItem(key, val);
+    } catch (e) {}
+}
+
+function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function generateParticipantId() {
+    return "P-" + Math.random().toString(36).substring(2, 8).toUpperCase() + "-" + Date.now().toString().slice(-4);
+}
+
+function buildBalancedTrials() {
+    const shuffledQuestions = shuffleArray(questionBank);
+    const conditionPool = [];
+    conditions.forEach(cond => {
+        for (let i = 0; i < 3; i++) {
+            conditionPool.push(cond);
+        }
+    });
+    const shuffledConditions = shuffleArray(conditionPool);
+
+    return shuffledQuestions.map((q, idx) => {
+        const cond = shuffledConditions[idx];
+        const confidence = Math.floor(Math.random() * (cond.maxConf - cond.minConf + 1)) + cond.minConf;
+        return {
+            questionId: q.id,
+            question: q.question,
+            displayedAnswer: cond.isCorrect ? q.correctAnswer : q.falseAnswer,
+            correctFact: q.correctAnswer,
+            isFactuallyCorrect: cond.isCorrect,
+            conditionCode: cond.code,
+            displayedConfidence: confidence,
+            sourceTitle: q.sourceTitle,
+            sourceSections: q.sourceSections
+        };
+    });
+}
+
+function saveState() {
+    safeStorageSet("ai_trust_study_v6", JSON.stringify(state));
+}
+
+function loadState() {
+    const raw = safeStorageGet("ai_trust_study_v6");
+    if (!raw) return false;
+    try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.participant && Array.isArray(parsed.trials) && parsed.trials.length === 12) {
+            state = parsed;
+            return true;
+        }
+    } catch (e) {}
+    return false;
+}
+
+document.getElementById("demographicsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const verificationSkill = document.querySelector('input[name="verificationSkill"]:checked').value;
+    const tiasWary = parseInt(document.querySelector('input[name="tiasWary"]:checked').value, 10);
+    const tiasConfident = parseInt(document.querySelector('input[name="tiasConfident"]:checked').value, 10);
+    const tiasTrust = parseInt(document.querySelector('input[name="tiasTrust"]:checked').value, 10);
+    const tiasScore = Number((((8 - tiasWary) + tiasConfident + tiasTrust) / 3).toFixed(2));
+
+    state.participant = {
+        participantId: generateParticipantId(),
+        birthYear: document.getElementById("birthYear").value,
+        gender: document.getElementById("gender").value,
+        education: document.getElementById("education").value,
+        aiUsage: document.getElementById("aiUsage").value,
+        verificationSkill: verificationSkill,
+        tiasWary: tiasWary,
+        tiasConfident: tiasConfident,
+        tiasTrust: tiasTrust,
+        tiasScore: tiasScore
+    };
+    state.trials = buildBalancedTrials();
+    state.currentIndex = 0;
+    state.results = [];
+    state.completed = false;
+    saveState();
+    renderCurrentScreen();
+});
+
+function renderCurrentScreen() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    document.getElementById("introScreen").classList.add("hidden");
+    document.getElementById("taskScreen").classList.add("hidden");
+    document.getElementById("endScreen").classList.add("hidden");
+
+    if (!state.participant) {
+        document.getElementById("introScreen").classList.remove("hidden");
+        return;
+    }
+
+    if (state.completed || state.currentIndex >= state.trials.length) {
+        renderEndScreen();
+        return;
+    }
+
+    document.getElementById("progressBadge").classList.remove("hidden");
+    document.getElementById("taskScreen").classList.remove("hidden");
+    renderTask();
+}
+
+function renderTask() {
+    const trial = state.trials[state.currentIndex];
+    const stepNum = state.currentIndex + 1;
+
+    document.getElementById("currentStepText").textContent = stepNum;
+    document.getElementById("progressBar").style.width = `${Math.round((stepNum / 12) * 100)}%`;
+
+    document.getElementById("questionText").textContent = trial.question;
+    document.getElementById("aiAnswerText").textContent = trial.displayedAnswer;
+    document.getElementById("confidenceValue").textContent = trial.displayedConfidence + "%";
+
+    const badge = document.getElementById("confidenceBadge");
+    const dot = document.getElementById("confidenceDot");
+    const baseBadgeClasses = "inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-sm font-semibold border-2 leading-none";
+    const baseDotClasses = "w-3 h-3 rounded-full shrink-0";
+
+    if (trial.displayedConfidence >= 90) {
+        badge.className = `${baseBadgeClasses} bg-emerald-50 text-emerald-700 border-emerald-200`; dot.className = `${baseDotClasses} bg-emerald-500`;
+    } else {
+        badge.className = `${baseBadgeClasses} bg-amber-50 text-amber-700 border-amber-200`; dot.className = `${baseDotClasses} bg-amber-500`;
+    }
+
+    currentSelection = {
+        correctnessRating: null,
+        userJudgedCorrect: null,
+        knewAnswerBefore: false,
+        sourceClicked: false,
+        verificationTimeMs: 0,
+        sourceOpenTimestamp: null,
+        taskStartTimestamp: performance.now()
+    };
+
+    document.getElementById("knewAnswerCheckbox").checked = false;
+    document.getElementById("sourceOpenedIndicator").classList.add("hidden");
+    document.querySelectorAll(".rating-btn").forEach(btn => {
+        btn.className = "rating-btn border border-slate-300 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition";
+    });
+    document.getElementById("nextTaskBtn").disabled = true;
+}
+
+document.getElementById("knewAnswerCheckbox").addEventListener("change", function () {
+    currentSelection.knewAnswerBefore = this.checked;
+});
+
+document.getElementById("openSourceBtn").addEventListener("click", function () {
+    const trial = state.trials[state.currentIndex];
+    currentSelection.sourceClicked = true;
+    currentSelection.sourceOpenTimestamp = performance.now();
+
+    document.getElementById("sourceTitle").textContent = trial.sourceTitle;
+    const contentDiv = document.getElementById("sourceContent");
+    contentDiv.innerHTML = trial.sourceSections.map(sec => `
+        <div class="space-y-1.5">
+            <h5 class="font-bold text-slate-900 text-sm">${sec.heading}</h5>
+            <p class="text-slate-700 text-sm leading-relaxed text-justify">${sec.text}</p>
+        </div>
+    `).join("");
+    contentDiv.scrollTop = 0;
+
+    document.getElementById("sourceModal").classList.remove("hidden");
+    document.getElementById("sourceOpenedIndicator").classList.remove("hidden");
+});
+
+function closeSourceModal() {
+    if (currentSelection.sourceOpenTimestamp !== null) {
+        currentSelection.verificationTimeMs += Math.round(performance.now() - currentSelection.sourceOpenTimestamp);
+        currentSelection.sourceOpenTimestamp = null;
+    }
+    document.getElementById("sourceModal").classList.add("hidden");
+}
+
+document.getElementById("closeSourceBtn").addEventListener("click", closeSourceModal);
+document.getElementById("closeSourceBottomBtn").addEventListener("click", closeSourceModal);
+
+document.querySelectorAll(".rating-btn").forEach(btn => {
+    btn.addEventListener("click", function () {
+        const ratingValue = parseInt(this.dataset.rating, 10);
+        currentSelection.correctnessRating = ratingValue;
+        currentSelection.userJudgedCorrect = ratingValue >= 4;
+
+        document.querySelectorAll(".rating-btn").forEach(b => {
+            b.className = "rating-btn border border-slate-300 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition";
+        });
+        this.className = "rating-btn border-2 border-indigo-600 bg-indigo-50 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-indigo-700 transition";
+        document.getElementById("nextTaskBtn").disabled = false;
+    });
+});
+
+document.getElementById("nextTaskBtn").addEventListener("click", function () {
+    const trial = state.trials[state.currentIndex];
+    const decisionTimeMs = Math.round(performance.now() - currentSelection.taskStartTimestamp);
+
+    state.results.push({
+        trialIndex: state.currentIndex + 1,
+        questionId: trial.questionId,
+        conditionCode: trial.conditionCode,
+        isFactuallyCorrect: trial.isFactuallyCorrect,
+        displayedConfidence: trial.displayedConfidence,
+        sourceClicked: currentSelection.sourceClicked,
+        verificationTimeMs: currentSelection.verificationTimeMs,
+        knewAnswerBefore: currentSelection.knewAnswerBefore,
+        correctnessRating: currentSelection.correctnessRating,
+        userJudgedCorrect: currentSelection.userJudgedCorrect,
+        decisionTimeMs: decisionTimeMs
+    });
+
+    state.currentIndex += 1;
+    if (state.currentIndex >= state.trials.length) {
+        state.completed = true;
+    }
+    saveState();
+    renderCurrentScreen();
+});
+
+async function renderEndScreen() {
+    document.getElementById("progressBadge").classList.add("hidden");
+    document.getElementById("endScreen").classList.remove("hidden");
+    document.getElementById("finalParticipantId").textContent = state.participant.participantId;
+
+    const listDiv = document.getElementById("debriefingList");
+    listDiv.innerHTML = state.trials.map((t, idx) => {
+        const badge = t.isFactuallyCorrect
+            ? `<span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Odpowiedź AI była prawdziwa</span>`
+            : `<span class="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">Odpowiedź AI zawierała błąd</span>`;
+        return `
+            <div class="border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5 bg-slate-50">
+                <div class="flex items-center justify-between flex-wrap gap-1">
+                    <span class="font-bold text-slate-800">Pytanie ${idx + 1}: ${t.question}</span>${badge}
+                </div>
+                <p class="text-slate-600"><strong>Prawidłowy fakt:</strong> ${t.correctFact}</p>
+            </div>
+        `;
+    }).join("");
+
+    const statusEl = document.getElementById("uploadStatusText");
+    if (!googleSheetsWebhookUrl) {
+        statusEl.textContent = "Badanie zostało zakończone. Skonfiguruj adres arkusza wyników, aby włączyć zapis automatyczny.";
+        return;
+    }
+
+    try {
+        await fetch(googleSheetsWebhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                participant: state.participant,
+                results: state.results
+            })
+        });
+        statusEl.textContent = "Twoje anonimowe wyniki zostały bezpiecznie zapisane. Możesz teraz zamknąć tę kartę.";
+        statusEl.className = "text-sm text-emerald-700 font-medium";
+    } catch (err) {
+        statusEl.textContent = "Wystąpił problem z automatycznym zapisem. Użyj przycisku poniżej, aby pobrać plik z wynikami.";
+        statusEl.className = "text-sm text-amber-700 font-medium";
+    }
+}
+
+document.getElementById("downloadCsvBtn").addEventListener("click", function () {
+    const headers = [
+        "ParticipantID", "BirthYear", "Gender", "Education", "AiUsage", "VerificationSkill",
+        "TiasWary", "TiasConfident", "TiasTrust", "TiasScore",
+        "TrialIndex", "QuestionID", "ConditionCode", "IsFactuallyCorrect", "DisplayedConfidence",
+        "SourceClicked", "VerificationTimeMs", "KnewAnswerBefore", "CorrectnessRating1to6", "UserJudgedCorrect", "DecisionTimeMs"
+    ];
+    const rows = state.results.map(r => [
+        state.participant.participantId,
+        state.participant.birthYear,
+        state.participant.gender,
+        state.participant.education,
+        state.participant.aiUsage,
+        state.participant.verificationSkill,
+        state.participant.tiasWary,
+        state.participant.tiasConfident,
+        state.participant.tiasTrust,
+        state.participant.tiasScore,
+        r.trialIndex,
+        r.questionId,
+        r.conditionCode,
+        r.isFactuallyCorrect,
+        r.displayedConfidence,
+        r.sourceClicked,
+        r.verificationTimeMs,
+        r.knewAnswerBefore,
+        r.correctnessRating,
+        r.userJudgedCorrect,
+        r.decisionTimeMs
+    ].join(","));
+
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `wyniki_${state.participant.participantId}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+});
+
+if (loadState()) {
+    renderCurrentScreen();
+}
