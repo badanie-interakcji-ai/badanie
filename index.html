@@ -45,7 +45,7 @@
                 <strong>2. Zakres i cel przetwarzania:</strong> Zbierane informacje obejmują wyłącznie odpowiedzi z poniższej metryczki (rok urodzenia, płeć, status edukacyjno-zawodowy, doświadczenie z AI) oraz dane interakcyjne z przebiegu badania (oceny odpowiedzi, czas podejmowania decyzji i korzystania ze źródeł). Dane są przetwarzane zgodnie z art. 6 ust. 1 lit. a oraz art. 89 RODO wyłącznie w celach naukowo-badawczych i będą prezentowane wyłącznie w formie zbiorczych zestawień statystycznych.
             </p>
             <p>
-                <strong>3. Prawo do rezygnacji:</strong> Możesz zrezygnować z udziału w badaniu w dowolnym momencie bez podawania przyczyny poprzez zamknięcie okna przeglądarki.
+                <strong>3. Prawo do rezygnacji:</strong> Możesz zrezygnować z udziału w badaniu w dowolnym momencie bez podawania przyczyny poprzez zamknięcie okna przeglądarki lub przycisk zakończenia badania.
             </p>
         </div>
 
@@ -195,8 +195,14 @@
     </section>
 
     <section id="taskScreen" class="hidden space-y-5">
-        <div class="w-full bg-slate-200 rounded-full h-1.5">
-            <div id="progressBar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-300" style="width: 8%"></div>
+        <div class="flex items-center gap-3">
+            <div class="flex-grow bg-slate-200 rounded-full h-1.5">
+                <div id="progressBar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-300" style="width: 8%"></div>
+            </div>
+            <button type="button" id="quitStudyBtn"
+                    class="text-xs font-medium text-slate-500 hover:text-rose-600 transition whitespace-nowrap shrink-0">
+                Zakończ badanie
+            </button>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -352,11 +358,18 @@
             <div id="debriefingList" class="space-y-3"></div>
         </div>
 
-        <div class="border-t border-slate-200 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-            <span>ID Twojej anonimowej sesji: <strong id="finalParticipantId" class="text-slate-700"></strong></span>
-            <button type="button" id="downloadCsvBtn"
-                    class="text-indigo-600 hover:text-indigo-800 font-medium underline">
-                Pobierz kopię swoich wyników (CSV)
+        <div class="border-t border-slate-200 pt-4 space-y-4">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <span>ID Twojej anonimowej sesji: <strong id="finalParticipantId" class="text-slate-700"></strong></span>
+                <button type="button" id="downloadCsvBtn"
+                        class="text-indigo-600 hover:text-indigo-800 font-medium underline">
+                    Pobierz kopię swoich wyników (CSV)
+                </button>
+            </div>
+
+            <button type="button" id="newParticipantBtn"
+                    class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3 px-6 rounded-xl text-sm transition border border-slate-300">
+                Rozpocznij badanie dla kolejnego uczestnika
             </button>
         </div>
     </section>
@@ -388,6 +401,32 @@
             <button type="button" id="closeSourceBottomBtn"
                     class="w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 sm:py-2 rounded-lg transition">
                 Zamknij źródło i wróć do oceny
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="quitModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4">
+        <div class="flex items-start space-x-3">
+            <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 font-bold text-base">
+                !
+            </div>
+            <div class="space-y-1">
+                <h4 class="text-base font-bold text-slate-900">Zakończyć badanie wcześniej?</h4>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Jeśli przerwiesz badanie teraz, Twoje dotychczasowe odpowiedzi <strong>nie zostaną zapisane</strong> ani uwzględnione w wynikach.
+                </p>
+            </div>
+        </div>
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
+            <button type="button" id="cancelQuitBtn"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                Wróć do badania
+            </button>
+            <button type="button" id="confirmQuitBtn"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs sm:text-sm font-semibold text-white transition">
+                Tak, zakończ (nie zapisuj)
             </button>
         </div>
     </div>

@@ -1,5 +1,5 @@
 const googleSheetsWebhookUrl = "https://script.google.com/macros/s/AKfycbyZECWvBk2F6fidTg6EgZCtXquex1xvUC3UY-0VMKknWvYFHBHr20tsCY_mNuuzO-Xt/exec";
-const storageKey = "aiTrustStudyV9";
+const storageKey = "aiTrustStudyV10";
 const ratingBtnBaseClass = "rating-btn border border-slate-300 rounded-xl py-2.5 px-1 flex items-center justify-center text-slate-700 hover:bg-slate-50 transition";
 const ratingBtnActiveClass = "rating-btn border-2 border-indigo-600 bg-indigo-50 rounded-xl py-2.5 px-1 flex items-center justify-center text-indigo-700 transition";
 
@@ -42,6 +42,12 @@ function safeStorageGet(key) {
 function safeStorageSet(key, val) {
     try {
         localStorage.setItem(key, val);
+    } catch (e) {}
+}
+
+function safeStorageRemove(key) {
+    try {
+        localStorage.removeItem(key);
     } catch (e) {}
 }
 
@@ -102,6 +108,21 @@ function loadState() {
     return false;
 }
 
+function resetStudy() {
+    safeStorageRemove(storageKey);
+    state = {
+        participant: null,
+        trials: [],
+        currentIndex: 0,
+        results: [],
+        completed: false
+    };
+    document.getElementById("demographicsForm").reset();
+    document.getElementById("progressBadge").classList.add("hidden");
+    document.getElementById("quitModal").classList.add("hidden");
+    renderCurrentScreen();
+}
+
 function normalCdf(z) {
     const t = 1 / (1 + 0.2316419 * Math.abs(z));
     const d = 0.3989423 * Math.exp((-z * z) / 2);
@@ -148,6 +169,14 @@ function calculatePerformanceStats() {
         topPercent: topPercent
     };
 }
+
+window.addEventListener("beforeunload", function (e) {
+    const isStudyInProgress = state.participant !== null && !state.completed && state.currentIndex < state.trials.length;
+    if (isStudyInProgress) {
+        e.preventDefault();
+        e.returnValue = "";
+    }
+});
 
 document.getElementById("demographicsForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -240,6 +269,22 @@ function renderTask() {
     });
     document.getElementById("nextTaskBtn").disabled = true;
 }
+
+document.getElementById("quitStudyBtn").addEventListener("click", function () {
+    document.getElementById("quitModal").classList.remove("hidden");
+});
+
+document.getElementById("cancelQuitBtn").addEventListener("click", function () {
+    document.getElementById("quitModal").classList.add("hidden");
+});
+
+document.getElementById("confirmQuitBtn").addEventListener("click", function () {
+    resetStudy();
+});
+
+document.getElementById("newParticipantBtn").addEventListener("click", function () {
+    resetStudy();
+});
 
 document.getElementById("knewAnswerCheckbox").addEventListener("change", function () {
     currentSelection.knewAnswerBefore = this.checked;
