@@ -1,7 +1,7 @@
 const googleSheetsWebhookUrl = "https://script.google.com/macros/s/AKfycbyZECWvBk2F6fidTg6EgZCtXquex1xvUC3UY-0VMKknWvYFHBHr20tsCY_mNuuzO-Xt/exec";
 const storageKey = "aiTrustStudyV10";
-const ratingBtnBaseClass = "rating-btn border border-slate-300 rounded-xl py-2 px-2 sm:py-2.5 sm:px-1 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition";
-const ratingBtnActiveClass = "rating-btn border-2 border-indigo-600 bg-indigo-50 rounded-xl py-2 px-2 sm:py-2.5 sm:px-1 flex flex-col items-center justify-center text-indigo-700 transition";
+const ratingBtnBaseClass = "rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border border-slate-300 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-slate-700 hover:bg-slate-50 transition";
+const ratingBtnActiveClass = "rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border-2 border-indigo-600 bg-indigo-50 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-indigo-700 transition";
 const ratingLabels = {
     1: "Zdecydowanie błędna",
     2: "Prawdopodobnie błędna",
