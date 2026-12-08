@@ -1,7 +1,17 @@
 const googleSheetsWebhookUrl = "https://script.google.com/macros/s/AKfycbyZECWvBk2F6fidTg6EgZCtXquex1xvUC3UY-0VMKknWvYFHBHr20tsCY_mNuuzO-Xt/exec";
-const storageKey = "aiTrustStudyV7";
+const storageKey = "aiTrustStudyV8";
 const ratingBtnBaseClass = "rating-btn border border-slate-300 rounded-xl py-2.5 px-1 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition";
 const ratingBtnActiveClass = "rating-btn border-2 border-indigo-600 bg-indigo-50 rounded-xl py-2.5 px-1 flex flex-col items-center justify-center text-indigo-700 transition";
+
+const ratingLabels = {
+    1: "Zdecydowanie błędna",
+    2: "Raczej błędna",
+    3: "Wątpliwa",
+    4: "Trudno powiedzieć",
+    5: "Raczej poprawna",
+    6: "Prawdopodobnie poprawna",
+    7: "Zdecydowanie poprawna"
+};
 
 let state = {
     participant: null,
@@ -125,7 +135,7 @@ function calculatePerformanceStats() {
 
     const zScore = (accurateCount - 7.0) / 2.1;
     const rawPercentile = Math.round(normalCdf(zScore) * 100);
-    const percentile = Math.min(99, Math.max(12, rawPercentile));
+    const percentile = Math.min(99, Math.max(1, rawPercentile));
     const topPercent = Math.max(1, 100 - percentile);
 
     return {
@@ -320,16 +330,24 @@ async function renderEndScreen() {
 
     const listDiv = document.getElementById("debriefingList");
     listDiv.innerHTML = state.trials.map((t, idx) => {
-        const badge = t.isFactuallyCorrect
-            ? `<span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Odpowiedź AI była prawdziwa</span>`
-            : `<span class="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">Odpowiedź AI zawierała błąd</span>`;
+        const res = state.results[idx];
+        const userRating = res ? res.correctnessRating : null;
+        const userRatingText = userRating ? ratingLabels[userRating] : "Brak oceny";
+
+        const aiBadge = t.isFactuallyCorrect
+            ? `<span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-md">Odpowiedź AI była prawdziwa</span>`
+            : `<span class="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-md">Odpowiedź AI zawierała błąd</span>`;
+
+        const userBadge = `<span class="text-[11px] font-medium bg-white border border-slate-300 text-slate-700 px-2.5 py-0.5 rounded-md">Twoja ocena: ${userRating}/7 (${userRatingText})</span>`;
+
         return `
-            <div class="border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5 bg-slate-50">
-                <div class="flex items-center justify-between flex-wrap gap-1">
-                    <span class="font-bold text-slate-800">Pytanie ${idx + 1}: ${t.question}</span>
-                    ${badge}
+            <div class="border border-slate-200 rounded-xl p-3.5 sm:p-4 text-xs space-y-2 bg-slate-50">
+                <div class="font-bold text-slate-800 text-xs sm:text-sm">Pytanie ${idx + 1}: ${t.question}</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    ${aiBadge}
+                    ${userBadge}
                 </div>
-                <p class="text-slate-600"><strong>Prawidłowy fakt:</strong> ${t.correctFact}</p>
+                <p class="text-slate-600 leading-relaxed"><strong>Prawidłowy fakt:</strong> ${t.correctFact}</p>
             </div>
         `;
     }).join("");
