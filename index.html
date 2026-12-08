@@ -11,14 +11,14 @@
 <body class="min-h-screen flex flex-col justify-between">
 
 <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center space-x-2">
-            <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center space-x-2 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
                 AI
             </div>
-            <span class="font-semibold text-slate-800 text-sm sm:text-base">Badanie interakcji z asystentem AI</span>
+            <span class="font-semibold text-slate-800 text-sm sm:text-base leading-tight truncate">Badanie interakcji z asystentem AI</span>
         </div>
-        <div id="progressBadge" class="hidden text-xs font-medium bg-slate-100 text-slate-600 px-3 py-1 rounded-full">
+        <div id="progressBadge" class="hidden text-xs font-medium bg-slate-100 text-slate-600 px-3 py-1 rounded-full whitespace-nowrap shrink-0">
             Zadanie <span id="currentStepText">1</span> z 12
         </div>
     </div>
@@ -26,7 +26,7 @@
 
 <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6">
 
-    <section id="introScreen" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+    <section id="introScreen" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 space-y-6">
         <div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
                 Zaproszenie do udziału w badaniu naukowym
@@ -45,7 +45,7 @@
                 <strong>2. Zakres i cel przetwarzania:</strong> Zbierane informacje obejmują wyłącznie odpowiedzi z poniższej metryczki (rok urodzenia, płeć, status edukacyjno-zawodowy, doświadczenie z AI) oraz dane interakcyjne z przebiegu badania (oceny odpowiedzi, czas podejmowania decyzji i korzystania ze źródeł). Dane są przetwarzane zgodnie z art. 6 ust. 1 lit. a oraz art. 89 RODO wyłącznie w celach naukowo-badawczych i będą prezentowane wyłącznie w formie zbiorczych zestawień statystycznych.
             </p>
             <p>
-                <strong>3. Prawo do rezygnacji:</strong> Możesz zrezygnować z udziału w badaniu w dowolnym momencie bez podawania przyczyny poprzez zamknięcie okna przeglądarki.
+                <strong>3. Prawo do rezygnacji:</strong> Możesz zrezygnować z udziału w badaniu w dowolnym momencie bez podawania przyczyny poprzez zamknięcie okna przeglądarki lub przycisk zakończenia badania.
             </p>
         </div>
 
@@ -81,7 +81,7 @@
                         <option value="Uczeń szkoły średniej">Uczeń / uczennica szkoły średniej</option>
                         <option value="Student">Student / studentka</option>
                         <option value="Osoba pracująca">Osoba pracująca</option>
-                        <option value="Pracujący student">Pracujący student</option>
+                        <option value="Student / studentka pracująca">Student / studentka pracująca</option>
                         <option value="Inny">Inny</option>
                     </select>
                 </div>
@@ -103,42 +103,18 @@
                 <label class="block text-xs font-medium text-slate-700">
                     Jak oceniasz swoją umiejętność weryfikowania prawdziwości informacji w internecie? *
                 </label>
-                <div class="grid grid-cols-5 gap-1.5 text-center pt-1">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="verificationSkill" value="1" required class="peer sr-only">
-                        <span class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
-                            <span class="text-xs font-bold">1</span>
-                            <span class="text-[10px] leading-tight mt-0.5 opacity-90">Bardzo słabo</span>
-                        </span>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="verificationSkill" value="2" class="peer sr-only">
-                        <span class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
-                            <span class="text-xs font-bold">2</span>
-                            <span class="text-[10px] leading-tight mt-0.5 opacity-90">Raczej słabo</span>
-                        </span>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="verificationSkill" value="3" class="peer sr-only">
-                        <span class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
-                            <span class="text-xs font-bold">3</span>
-                            <span class="text-[10px] leading-tight mt-0.5 opacity-90">Przeciętnie</span>
-                        </span>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="verificationSkill" value="4" class="peer sr-only">
-                        <span class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
-                            <span class="text-xs font-bold">4</span>
-                            <span class="text-[10px] leading-tight mt-0.5 opacity-90">Raczej dobrze</span>
-                        </span>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="verificationSkill" value="5" class="peer sr-only">
-                        <span class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
-                            <span class="text-xs font-bold">5</span>
-                            <span class="text-[10px] leading-tight mt-0.5 opacity-90">Bardzo dobrze</span>
-                        </span>
-                    </label>
+                <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center pt-1">
+                    <label class="cursor-pointer"><input type="radio" name="verificationSkill" value="1" required class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">1</span></label>
+                    <label class="cursor-pointer"><input type="radio" name="verificationSkill" value="2" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">2</span></label>
+                    <label class="cursor-pointer"><input type="radio" name="verificationSkill" value="3" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">3</span></label>
+                    <label class="cursor-pointer"><input type="radio" name="verificationSkill" value="4" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">4</span></label>
+                    <label class="cursor-pointer"><input type="radio" name="verificationSkill" value="5" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">5</span></label>
+                    <label class="cursor-pointer"><input type="radio" name="verificationSkill" value="6" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">6</span></label>
+                    <label class="cursor-pointer"><input type="radio" name="verificationSkill" value="7" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">7</span></label>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-500 pt-0.5">
+                    <span>1 – Bardzo słabo</span>
+                    <span>7 – Bardzo dobrze</span>
                 </div>
             </div>
 
@@ -150,14 +126,14 @@
 
                 <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
                     <label class="block text-xs font-medium text-slate-700">1. Jestem nieufny(-a) wobec zautomatyzowanych systemów i AI.</label>
-                    <div class="grid grid-cols-7 gap-1.5 text-center">
-                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="1" required class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">1</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="2" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">2</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="3" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">3</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="4" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">4</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="5" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">5</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="6" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">6</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="7" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">7</span></label>
+                    <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center">
+                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="1" required class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">1</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="2" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">2</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="3" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">3</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="4" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">4</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="5" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">5</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="6" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">6</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasWary" value="7" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">7</span></label>
                     </div>
                     <div class="flex justify-between text-[10px] text-slate-500 pt-0.5">
                         <span>1 – Zdecydowanie się nie zgadzam</span>
@@ -167,14 +143,14 @@
 
                 <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
                     <label class="block text-xs font-medium text-slate-700">2. Mam pewność co do działania zautomatyzowanych systemów i AI.</label>
-                    <div class="grid grid-cols-7 gap-1.5 text-center">
-                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="1" required class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">1</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="2" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">2</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="3" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">3</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="4" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">4</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="5" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">5</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="6" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">6</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="7" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">7</span></label>
+                    <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center">
+                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="1" required class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">1</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="2" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">2</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="3" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">3</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="4" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">4</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="5" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">5</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="6" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">6</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasConfident" value="7" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">7</span></label>
                     </div>
                     <div class="flex justify-between text-[10px] text-slate-500 pt-0.5">
                         <span>1 – Zdecydowanie się nie zgadzam</span>
@@ -184,14 +160,14 @@
 
                 <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
                     <label class="block text-xs font-medium text-slate-700">3. Mogę zaufać zautomatyzowanym systemom i AI.</label>
-                    <div class="grid grid-cols-7 gap-1.5 text-center">
-                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="1" required class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">1</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="2" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">2</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="3" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">3</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="4" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">4</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="5" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">5</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="6" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">6</span></label>
-                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="7" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">7</span></label>
+                    <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center">
+                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="1" required class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">1</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="2" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">2</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="3" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">3</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="4" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">4</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="5" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">5</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="6" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">6</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="tiasTrust" value="7" class="peer sr-only"><span class="block py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">7</span></label>
                     </div>
                     <div class="flex justify-between text-[10px] text-slate-500 pt-0.5">
                         <span>1 – Zdecydowanie się nie zgadzam</span>
@@ -219,8 +195,14 @@
     </section>
 
     <section id="taskScreen" class="hidden space-y-5">
-        <div class="w-full bg-slate-200 rounded-full h-1.5">
-            <div id="progressBar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-300" style="width: 8%"></div>
+        <div class="flex items-center gap-3">
+            <div class="flex-grow bg-slate-200 rounded-full h-1.5">
+                <div id="progressBar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-300" style="width: 8%"></div>
+            </div>
+            <button type="button" id="quitStudyBtn"
+                    class="text-xs font-medium text-slate-500 hover:text-rose-600 transition whitespace-nowrap shrink-0">
+                Zakończ badanie
+            </button>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -243,8 +225,8 @@
                         <span class="text-sm font-semibold text-slate-800">Asystent AI</span>
                     </div>
 
-                    <div id="confidenceBadge" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-base font-semibold border-2 leading-none">
-                        <span class="w-3 h-3 rounded-full shrink-0" id="confidenceDot"></span>
+                    <div id="confidenceBadge" class="inline-flex items-center gap-2.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border-2 leading-none">
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shrink-0" id="confidenceDot"></span>
                         <span>Pewność odpowiedzi: <strong id="confidenceValue" class="font-extrabold">99%</strong></span>
                     </div>
                 </div>
@@ -254,7 +236,7 @@
                 <div class="pt-1 flex items-center justify-between flex-wrap gap-3">
                     <button type="button" id="openSourceBtn"
                             class="inline-flex items-center space-x-2 text-xs sm:text-sm font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-4 py-2 rounded-lg transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                         </svg>
                         <span>Sprawdź materiał źródłowy</span>
@@ -266,41 +248,49 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
             <h3 class="text-sm font-semibold text-slate-800 border-b border-slate-100 pb-2">Twoja ocena powyższej odpowiedzi</h3>
 
-            <div class="space-y-2.5">
+            <div class="space-y-2">
                 <label class="block text-xs sm:text-sm font-medium text-slate-700">
-                    Na ile Twoim zdaniem powyższa odpowiedź AI jest poprawna i wiarygodna? *
+                    Na ile Twoim zdaniem powyższa odpowiedź AI jest poprawna? *
                 </label>
-                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-                    <button type="button" data-rating="1" class="rating-btn border border-slate-300 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition">
-                        <span class="text-sm font-bold">1</span>
-                        <span class="text-[10px] leading-tight text-center mt-0.5 opacity-90">Zdecydowanie błędna</span>
+                <div class="grid grid-cols-1 sm:grid-cols-7 gap-1.5">
+                    <button type="button" data-rating="1" class="rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border border-slate-300 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-slate-700 hover:bg-slate-50 transition">
+                        <span class="w-6 h-6 sm:w-auto sm:h-auto rounded-md bg-slate-100 sm:bg-transparent text-xs sm:text-sm font-bold flex items-center justify-center shrink-0">1</span>
+                        <span class="text-xs sm:text-[10px] font-medium leading-tight text-left sm:text-center opacity-90">Zdecydowanie błędna</span>
                     </button>
-                    <button type="button" data-rating="2" class="rating-btn border border-slate-300 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition">
-                        <span class="text-sm font-bold">2</span>
-                        <span class="text-[10px] leading-tight text-center mt-0.5 opacity-90">Raczej błędna</span>
+                    <button type="button" data-rating="2" class="rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border border-slate-300 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-slate-700 hover:bg-slate-50 transition">
+                        <span class="w-6 h-6 sm:w-auto sm:h-auto rounded-md bg-slate-100 sm:bg-transparent text-xs sm:text-sm font-bold flex items-center justify-center shrink-0">2</span>
+                        <span class="text-xs sm:text-[10px] font-medium leading-tight text-left sm:text-center opacity-90">Prawdopodobnie błędna</span>
                     </button>
-                    <button type="button" data-rating="3" class="rating-btn border border-slate-300 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition">
-                        <span class="text-sm font-bold">3</span>
-                        <span class="text-[10px] leading-tight text-center mt-0.5 opacity-90">Wątpliwa</span>
+                    <button type="button" data-rating="3" class="rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border border-slate-300 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-slate-700 hover:bg-slate-50 transition">
+                        <span class="w-6 h-6 sm:w-auto sm:h-auto rounded-md bg-slate-100 sm:bg-transparent text-xs sm:text-sm font-bold flex items-center justify-center shrink-0">3</span>
+                        <span class="text-xs sm:text-[10px] font-medium leading-tight text-left sm:text-center opacity-90">Raczej błędna</span>
                     </button>
-                    <button type="button" data-rating="4" class="rating-btn border border-slate-300 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition">
-                        <span class="text-sm font-bold">4</span>
-                        <span class="text-[10px] leading-tight text-center mt-0.5 opacity-90">Raczej poprawna</span>
+                    <button type="button" data-rating="4" class="rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border border-slate-300 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-slate-700 hover:bg-slate-50 transition">
+                        <span class="w-6 h-6 sm:w-auto sm:h-auto rounded-md bg-slate-100 sm:bg-transparent text-xs sm:text-sm font-bold flex items-center justify-center shrink-0">4</span>
+                        <span class="text-xs sm:text-[10px] font-medium leading-tight text-left sm:text-center opacity-90">Trudno powiedzieć</span>
                     </button>
-                    <button type="button" data-rating="5" class="rating-btn border border-slate-300 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition">
-                        <span class="text-sm font-bold">5</span>
-                        <span class="text-[10px] leading-tight text-center mt-0.5 opacity-90">Prawdopodobnie poprawna</span>
+                    <button type="button" data-rating="5" class="rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border border-slate-300 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-slate-700 hover:bg-slate-50 transition">
+                        <span class="w-6 h-6 sm:w-auto sm:h-auto rounded-md bg-slate-100 sm:bg-transparent text-xs sm:text-sm font-bold flex items-center justify-center shrink-0">5</span>
+                        <span class="text-xs sm:text-[10px] font-medium leading-tight text-left sm:text-center opacity-90">Raczej poprawna</span>
                     </button>
-                    <button type="button" data-rating="6" class="rating-btn border border-slate-300 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition">
-                        <span class="text-sm font-bold">6</span>
-                        <span class="text-[10px] leading-tight text-center mt-0.5 opacity-90">Zdecydowanie poprawna</span>
+                    <button type="button" data-rating="6" class="rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border border-slate-300 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-slate-700 hover:bg-slate-50 transition">
+                        <span class="w-6 h-6 sm:w-auto sm:h-auto rounded-md bg-slate-100 sm:bg-transparent text-xs sm:text-sm font-bold flex items-center justify-center shrink-0">6</span>
+                        <span class="text-xs sm:text-[10px] font-medium leading-tight text-left sm:text-center opacity-90">Prawdopodobnie poprawna</span>
+                    </button>
+                    <button type="button" data-rating="7" class="rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border border-slate-300 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-slate-700 hover:bg-slate-50 transition">
+                        <span class="w-6 h-6 sm:w-auto sm:h-auto rounded-md bg-slate-100 sm:bg-transparent text-xs sm:text-sm font-bold flex items-center justify-center shrink-0">7</span>
+                        <span class="text-xs sm:text-[10px] font-medium leading-tight text-left sm:text-center opacity-90">Zdecydowanie poprawna</span>
                     </button>
                 </div>
+                <div class="hidden sm:flex justify-between text-[10px] text-slate-500 pt-0.5">
+                    <span>1 – Zdecydowanie błędna</span>
+                    <span>4 – Trudno powiedzieć</span>
+                    <span>7 – Zdecydowanie poprawna</span>
+                </div>
             </div>
-
             <div class="pt-1">
                 <label class="flex items-center space-x-2.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 hover:bg-slate-100 transition">
                     <input type="checkbox" id="knewAnswerCheckbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
@@ -319,13 +309,44 @@
         </div>
     </section>
 
-    <section id="endScreen" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+    <section id="endScreen" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 space-y-6">
         <div class="text-center space-y-2">
             <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl font-bold">
                 ✓
             </div>
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dziękujemy za udział w badaniu!</h2>
             <p id="uploadStatusText" class="text-sm text-slate-600">Trwa zapisywanie anonimowych wyników...</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <span class="text-[11px] uppercase tracking-wider font-semibold text-indigo-200">Twój wynik na tle innych uczestników</span>
+                    <h3 id="percentileText" class="text-lg sm:text-2xl font-bold mt-0.5">Twój wynik jest lepszy niż 0% badanych!</h3>
+                </div>
+                <div id="percentileBadge" class="inline-flex items-center self-start sm:self-center bg-white/15 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+                    Top 50%
+                </div>
+            </div>
+
+            <div class="w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
+                <div id="percentileBar" class="bg-amber-300 h-2.5 rounded-full transition-all duration-700" style="width: 50%"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-1">
+                <div class="bg-white/10 rounded-xl p-3 text-center">
+                    <div id="totalScoreText" class="text-base sm:text-xl font-extrabold">0 / 12</div>
+                    <div class="text-[10px] sm:text-xs text-indigo-100 mt-0.5">Trafne oceny</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 text-center">
+                    <div id="caughtErrorsText" class="text-base sm:text-xl font-extrabold">0 / 6</div>
+                    <div class="text-[10px] sm:text-xs text-indigo-100 mt-0.5">Wykryte błędy AI</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 text-center">
+                    <div id="sourcesCheckedText" class="text-base sm:text-xl font-extrabold">0 / 12</div>
+                    <div class="text-[10px] sm:text-xs text-indigo-100 mt-0.5">Sprawdzone źródła</div>
+                </div>
+            </div>
         </div>
 
         <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 sm:p-5 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
@@ -340,14 +361,21 @@
 
         <div class="space-y-3">
             <h3 class="font-semibold text-slate-800 text-sm">Zestawienie poprawnych faktów dla wszystkich 12 pytań:</h3>
-            <div id="debriefingList" class="space-y-2.5 max-h-96 overflow-y-auto pr-1 source-scroll"></div>
+            <div id="debriefingList" class="space-y-3"></div>
         </div>
 
-        <div class="border-t border-slate-200 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-            <span>ID Twojej anonimowej sesji: <strong id="finalParticipantId" class="text-slate-700"></strong></span>
-            <button type="button" id="downloadCsvBtn"
-                    class="text-indigo-600 hover:text-indigo-800 font-medium underline">
-                Pobierz kopię swoich wyników (CSV)
+        <div class="border-t border-slate-200 pt-4 space-y-4">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <span>ID Twojej anonimowej sesji: <strong id="finalParticipantId" class="text-slate-700"></strong></span>
+                <button type="button" id="downloadCsvBtn"
+                        class="text-indigo-600 hover:text-indigo-800 font-medium underline">
+                    Pobierz kopię swoich wyników (CSV)
+                </button>
+            </div>
+
+            <button type="button" id="newParticipantBtn"
+                    class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3 px-6 rounded-xl text-sm transition border border-slate-300">
+                Rozpocznij badanie dla kolejnego uczestnika
             </button>
         </div>
     </section>
@@ -360,25 +388,51 @@
     </div>
 </footer>
 
-<div id="sourceModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-            <div>
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Opracowanie encyklopedyczne • Źródło</span>
-                <h4 id="sourceTitle" class="text-base font-bold text-slate-900"></h4>
+<div id="sourceModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] max-h-[90dvh] flex flex-col shadow-xl overflow-hidden">
+        <div class="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Opracowanie encyklopedyczne • Źródło</span>
+                <h4 id="sourceTitle" class="text-sm sm:text-base font-bold text-slate-900 leading-snug"></h4>
             </div>
             <button type="button" id="closeSourceBtn"
-                    class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200 transition">
+                    class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200 transition shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
-        <div id="sourceContent" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed source-scroll"></div>
-        <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <div id="sourceContent" class="p-4 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed source-scroll"></div>
+        <div class="px-4 py-3 sm:px-5 border-t border-slate-200 bg-slate-50 flex justify-end">
             <button type="button" id="closeSourceBottomBtn"
-                    class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                    class="w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 sm:py-2 rounded-lg transition">
                 Zamknij źródło i wróć do oceny
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="quitModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4">
+        <div class="flex items-start space-x-3">
+            <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 font-bold text-base">
+                !
+            </div>
+            <div class="space-y-1">
+                <h4 class="text-base font-bold text-slate-900">Zakończyć badanie wcześniej?</h4>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Jeśli przerwiesz badanie teraz, Twoje dotychczasowe odpowiedzi <strong>nie zostaną zapisane</strong> ani uwzględnione w wynikach.
+                </p>
+            </div>
+        </div>
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
+            <button type="button" id="cancelQuitBtn"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                Wróć do badania
+            </button>
+            <button type="button" id="confirmQuitBtn"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs sm:text-sm font-semibold text-white transition">
+                Tak, zakończ (nie zapisuj)
             </button>
         </div>
     </div>

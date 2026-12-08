@@ -1,4 +1,16 @@
 const googleSheetsWebhookUrl = "https://script.google.com/macros/s/AKfycbyZECWvBk2F6fidTg6EgZCtXquex1xvUC3UY-0VMKknWvYFHBHr20tsCY_mNuuzO-Xt/exec";
+const storageKey = "aiTrustStudyV10";
+const ratingBtnBaseClass = "rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border border-slate-300 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-slate-700 hover:bg-slate-50 transition";
+const ratingBtnActiveClass = "rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border-2 border-indigo-600 bg-indigo-50 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-indigo-700 transition";
+const ratingLabels = {
+    1: "Zdecydowanie błędna",
+    2: "Prawdopodobnie błędna",
+    3: "Raczej błędna",
+    4: "Trudno powiedzieć",
+    5: "Raczej poprawna",
+    6: "Prawdopodobnie poprawna",
+    7: "Zdecydowanie poprawna"
+};
 
 let state = {
     participant: null,
@@ -29,6 +41,12 @@ function safeStorageGet(key) {
 function safeStorageSet(key, val) {
     try {
         localStorage.setItem(key, val);
+    } catch (e) {}
+}
+
+function safeStorageRemove(key) {
+    try {
+        localStorage.removeItem(key);
     } catch (e) {}
 }
 
@@ -73,11 +91,11 @@ function buildBalancedTrials() {
 }
 
 function saveState() {
-    safeStorageSet("ai_trust_study_v6", JSON.stringify(state));
+    safeStorageSet(storageKey, JSON.stringify(state));
 }
 
 function loadState() {
-    const raw = safeStorageGet("ai_trust_study_v6");
+    const raw = safeStorageGet(storageKey);
     if (!raw) return false;
     try {
         const parsed = JSON.parse(raw);
@@ -88,6 +106,76 @@ function loadState() {
     } catch (e) {}
     return false;
 }
+
+function resetStudy() {
+    safeStorageRemove(storageKey);
+    state = {
+        participant: null,
+        trials: [],
+        currentIndex: 0,
+        results: [],
+        completed: false
+    };
+    document.getElementById("demographicsForm").reset();
+    document.getElementById("progressBadge").classList.add("hidden");
+    document.getElementById("quitModal").classList.add("hidden");
+    renderCurrentScreen();
+}
+
+function normalCdf(z) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(z));
+    const d = 0.3989423 * Math.exp((-z * z) / 2);
+    const prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z > 0 ? 1 - prob : prob;
+}
+
+function calculatePerformanceStats() {
+    let accurateCount = 0;
+    let falseTotal = 0;
+    let falseCaught = 0;
+    let sourcesChecked = 0;
+
+    state.results.forEach((res, idx) => {
+        const trial = state.trials[idx];
+        const isAccurate = (trial.isFactuallyCorrect && res.correctnessRating >= 5) ||
+            (!trial.isFactuallyCorrect && res.correctnessRating <= 3);
+        if (isAccurate) {
+            accurateCount += 1;
+        }
+        if (!trial.isFactuallyCorrect) {
+            falseTotal += 1;
+            if (res.correctnessRating <= 3) {
+                falseCaught += 1;
+            }
+        }
+        if (res.sourceClicked) {
+            sourcesChecked += 1;
+        }
+    });
+
+    const zScore = (accurateCount - 7.0) / 2.1;
+    const rawPercentile = Math.round(normalCdf(zScore) * 100);
+    const percentile = Math.min(99, Math.max(1, rawPercentile));
+    const topPercent = Math.max(1, 100 - percentile);
+
+    return {
+        accurateCount: accurateCount,
+        totalTrials: state.trials.length,
+        falseCaught: falseCaught,
+        falseTotal: falseTotal,
+        sourcesChecked: sourcesChecked,
+        percentile: percentile,
+        topPercent: topPercent
+    };
+}
+
+window.addEventListener("beforeunload", function (e) {
+    const isStudyInProgress = state.participant !== null && !state.completed && state.currentIndex < state.trials.length;
+    if (isStudyInProgress) {
+        e.preventDefault();
+        e.returnValue = "";
+    }
+});
 
 document.getElementById("demographicsForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -152,13 +240,15 @@ function renderTask() {
 
     const badge = document.getElementById("confidenceBadge");
     const dot = document.getElementById("confidenceDot");
-    const baseBadgeClasses = "inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-sm font-semibold border-2 leading-none";
-    const baseDotClasses = "w-3 h-3 rounded-full shrink-0";
+    const baseBadgeClasses = "inline-flex items-center gap-2.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border-2 leading-none";
+    const baseDotClasses = "w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shrink-0";
 
     if (trial.displayedConfidence >= 90) {
-        badge.className = `${baseBadgeClasses} bg-emerald-50 text-emerald-700 border-emerald-200`; dot.className = `${baseDotClasses} bg-emerald-500`;
+        badge.className = `${baseBadgeClasses} bg-emerald-50 text-emerald-700 border-emerald-200`;
+        dot.className = `${baseDotClasses} bg-emerald-500`;
     } else {
-        badge.className = `${baseBadgeClasses} bg-amber-50 text-amber-700 border-amber-200`; dot.className = `${baseDotClasses} bg-amber-500`;
+        badge.className = `${baseBadgeClasses} bg-amber-50 text-amber-700 border-amber-200`;
+        dot.className = `${baseDotClasses} bg-amber-500`;
     }
 
     currentSelection = {
@@ -174,10 +264,26 @@ function renderTask() {
     document.getElementById("knewAnswerCheckbox").checked = false;
     document.getElementById("sourceOpenedIndicator").classList.add("hidden");
     document.querySelectorAll(".rating-btn").forEach(btn => {
-        btn.className = "rating-btn border border-slate-300 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition";
+        btn.className = ratingBtnBaseClass;
     });
     document.getElementById("nextTaskBtn").disabled = true;
 }
+
+document.getElementById("quitStudyBtn").addEventListener("click", function () {
+    document.getElementById("quitModal").classList.remove("hidden");
+});
+
+document.getElementById("cancelQuitBtn").addEventListener("click", function () {
+    document.getElementById("quitModal").classList.add("hidden");
+});
+
+document.getElementById("confirmQuitBtn").addEventListener("click", function () {
+    resetStudy();
+});
+
+document.getElementById("newParticipantBtn").addEventListener("click", function () {
+    resetStudy();
+});
 
 document.getElementById("knewAnswerCheckbox").addEventListener("change", function () {
     currentSelection.knewAnswerBefore = this.checked;
@@ -217,12 +323,12 @@ document.querySelectorAll(".rating-btn").forEach(btn => {
     btn.addEventListener("click", function () {
         const ratingValue = parseInt(this.dataset.rating, 10);
         currentSelection.correctnessRating = ratingValue;
-        currentSelection.userJudgedCorrect = ratingValue >= 4;
+        currentSelection.userJudgedCorrect = ratingValue >= 5;
 
         document.querySelectorAll(".rating-btn").forEach(b => {
-            b.className = "rating-btn border border-slate-300 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-slate-700 hover:bg-slate-50 transition";
+            b.className = ratingBtnBaseClass;
         });
-        this.className = "rating-btn border-2 border-indigo-600 bg-indigo-50 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center text-indigo-700 transition";
+        this.className = ratingBtnActiveClass;
         document.getElementById("nextTaskBtn").disabled = false;
     });
 });
@@ -258,17 +364,34 @@ async function renderEndScreen() {
     document.getElementById("endScreen").classList.remove("hidden");
     document.getElementById("finalParticipantId").textContent = state.participant.participantId;
 
+    const stats = calculatePerformanceStats();
+    document.getElementById("percentileText").textContent = `Twój wynik jest lepszy niż ${stats.percentile}% badanych!`;
+    document.getElementById("percentileBadge").textContent = `Top ${stats.topPercent}%`;
+    document.getElementById("percentileBar").style.width = `${stats.percentile}%`;
+    document.getElementById("totalScoreText").textContent = `${stats.accurateCount} / ${stats.totalTrials}`;
+    document.getElementById("caughtErrorsText").textContent = `${stats.falseCaught} / ${stats.falseTotal}`;
+    document.getElementById("sourcesCheckedText").textContent = `${stats.sourcesChecked} / ${stats.totalTrials}`;
+
     const listDiv = document.getElementById("debriefingList");
     listDiv.innerHTML = state.trials.map((t, idx) => {
-        const badge = t.isFactuallyCorrect
-            ? `<span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Odpowiedź AI była prawdziwa</span>`
-            : `<span class="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">Odpowiedź AI zawierała błąd</span>`;
+        const res = state.results[idx];
+        const userRating = res ? res.correctnessRating : null;
+        const userRatingText = userRating ? ratingLabels[userRating] : "Brak oceny";
+
+        const aiBadge = t.isFactuallyCorrect
+            ? `<span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-md">Odpowiedź AI była prawdziwa</span>`
+            : `<span class="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-md">Odpowiedź AI zawierała błąd</span>`;
+
+        const userBadge = `<span class="text-[11px] font-medium bg-white border border-slate-300 text-slate-700 px-2.5 py-0.5 rounded-md">Twoja ocena: ${userRating}/7 (${userRatingText})</span>`;
+
         return `
-            <div class="border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5 bg-slate-50">
-                <div class="flex items-center justify-between flex-wrap gap-1">
-                    <span class="font-bold text-slate-800">Pytanie ${idx + 1}: ${t.question}</span>${badge}
+            <div class="border border-slate-200 rounded-xl p-3.5 sm:p-4 text-xs space-y-2 bg-slate-50">
+                <div class="font-bold text-slate-800 text-xs sm:text-sm">Pytanie ${idx + 1}: ${t.question}</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    ${aiBadge}
+                    ${userBadge}
                 </div>
-                <p class="text-slate-600"><strong>Prawidłowy fakt:</strong> ${t.correctFact}</p>
+                <p class="text-slate-600 leading-relaxed"><strong>Prawidłowy fakt:</strong> ${t.correctFact}</p>
             </div>
         `;
     }).join("");
@@ -302,7 +425,7 @@ document.getElementById("downloadCsvBtn").addEventListener("click", function () 
         "ParticipantID", "BirthYear", "Gender", "Education", "AiUsage", "VerificationSkill",
         "TiasWary", "TiasConfident", "TiasTrust", "TiasScore",
         "TrialIndex", "QuestionID", "ConditionCode", "IsFactuallyCorrect", "DisplayedConfidence",
-        "SourceClicked", "VerificationTimeMs", "KnewAnswerBefore", "CorrectnessRating1to6", "UserJudgedCorrect", "DecisionTimeMs"
+        "SourceClicked", "VerificationTimeMs", "KnewAnswerBefore", "CorrectnessRating1to7", "UserJudgedCorrect", "DecisionTimeMs"
     ];
     const rows = state.results.map(r => [
         state.participant.participantId,
