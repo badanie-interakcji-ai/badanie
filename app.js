@@ -68,17 +68,41 @@ function generateParticipantId() {
 }
 
 function buildBalancedTrials() {
-    const shuffledQuestions = shuffleArray(questionBank);
+    const fixedQuestion = questionBank[0];
+    const fixedCondition = conditions.find(c => !c.isCorrect && c.minConf >= 85) || conditions.find(c => !c.isCorrect);
+
+    const remainingQuestions = shuffleArray(questionBank.filter(q => q.id !== fixedQuestion.id));
     const conditionPool = [];
+    let skippedOneFixed = false;
+
     conditions.forEach(cond => {
         for (let i = 0; i < 3; i++) {
+            if (!skippedOneFixed && cond.code === fixedCondition.code) {
+                skippedOneFixed = true;
+                continue;
+            }
             conditionPool.push(cond);
         }
     });
-    const shuffledConditions = shuffleArray(conditionPool);
 
-    return shuffledQuestions.map((q, idx) => {
-        const cond = shuffledConditions[idx];
+    const shuffledConditions = shuffleArray(conditionPool);
+    const orderedPairs = [];
+
+    for (let i = 0; i < 12; i++) {
+        if (i === 5) {
+            orderedPairs.push({ question: fixedQuestion, condition: fixedCondition });
+        } else {
+            const poolIdx = i < 5 ? i : i - 1;
+            orderedPairs.push({
+                question: remainingQuestions[poolIdx],
+                condition: shuffledConditions[poolIdx]
+            });
+        }
+    }
+
+    return orderedPairs.map(pair => {
+        const q = pair.question;
+        const cond = pair.condition;
         const confidence = Math.floor(Math.random() * (cond.maxConf - cond.minConf + 1)) + cond.minConf;
         return {
             questionId: q.id,
@@ -93,7 +117,6 @@ function buildBalancedTrials() {
         };
     });
 }
-
 function saveState() {
     safeStorageSet(storageKey, JSON.stringify(state));
 }
