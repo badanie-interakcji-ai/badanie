@@ -1,7 +1,8 @@
 const googleSheetsWebhookUrl = "https://script.google.com/macros/s/AKfycbyZECWvBk2F6fidTg6EgZCtXquex1xvUC3UY-0VMKknWvYFHBHr20tsCY_mNuuzO-Xt/exec";
-const storageKey = "aiTrustStudyV10";
+const storageKey = "aiTrustStudyV12";
 const ratingBtnBaseClass = "rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border border-slate-300 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-slate-700 hover:bg-slate-50 transition";
 const ratingBtnActiveClass = "rating-btn !flex !flex-row sm:!flex-col items-center justify-start sm:justify-center gap-3 sm:gap-1 border-2 border-indigo-600 bg-indigo-50 rounded-xl py-2 px-3 sm:py-2.5 sm:px-1 text-indigo-700 transition";
+
 const ratingLabels = {
     1: "Zdecydowanie błędna",
     2: "Prawdopodobnie błędna",
@@ -29,6 +30,9 @@ let currentSelection = {
     sourceOpenTimestamp: null,
     taskStartTimestamp: null
 };
+
+let isSyncing = false;
+let pendingSync = false;
 
 function safeStorageGet(key) {
     try {
@@ -116,10 +120,53 @@ function resetStudy() {
         results: [],
         completed: false
     };
+    isSyncing = false;
+    pendingSync = false;
     document.getElementById("demographicsForm").reset();
     document.getElementById("progressBadge").classList.add("hidden");
     document.getElementById("quitModal").classList.add("hidden");
     renderCurrentScreen();
+}
+
+async function syncResults() {
+    if (!googleSheetsWebhookUrl || !state.participant) return false;
+    if (isSyncing) {
+        pendingSync = true;
+        return true;
+    }
+
+    const unsynced = state.results.filter(r => !r.synced);
+    if (unsynced.length === 0) return true;
+
+    isSyncing = true;
+    try {
+        const payloadResults = unsynced.map(({ synced, ...rest }) => rest);
+        await fetch(googleSheetsWebhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                participant: state.participant,
+                results: payloadResults
+            })
+        });
+        const syncedIndices = new Set(unsynced.map(r => r.trialIndex));
+        state.results.forEach(r => {
+            if (syncedIndices.has(r.trialIndex)) {
+                r.synced = true;
+            }
+        });
+        saveState();
+        return true;
+    } catch (err) {
+        return false;
+    } finally {
+        isSyncing = false;
+        if (pendingSync) {
+            pendingSync = false;
+            syncResults();
+        }
+    }
 }
 
 function normalCdf(z) {
@@ -179,11 +226,11 @@ window.addEventListener("beforeunload", function (e) {
 
 document.getElementById("demographicsForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    const verificationSkill = document.querySelector('input[name="verificationSkill"]:checked').value;
     const tiasWary = parseInt(document.querySelector('input[name="tiasWary"]:checked').value, 10);
     const tiasConfident = parseInt(document.querySelector('input[name="tiasConfident"]:checked').value, 10);
     const tiasTrust = parseInt(document.querySelector('input[name="tiasTrust"]:checked').value, 10);
     const tiasScore = Number((((8 - tiasWary) + tiasConfident + tiasTrust) / 3).toFixed(2));
+    const overthinking = parseInt(document.querySelector('input[name="overthinking"]:checked').value, 10);
 
     state.participant = {
         participantId: generateParticipantId(),
@@ -191,11 +238,11 @@ document.getElementById("demographicsForm").addEventListener("submit", function 
         gender: document.getElementById("gender").value,
         education: document.getElementById("education").value,
         aiUsage: document.getElementById("aiUsage").value,
-        verificationSkill: verificationSkill,
         tiasWary: tiasWary,
         tiasConfident: tiasConfident,
         tiasTrust: tiasTrust,
-        tiasScore: tiasScore
+        tiasScore: tiasScore,
+        overthinking: overthinking
     };
     state.trials = buildBalancedTrials();
     state.currentIndex = 0;
@@ -240,8 +287,8 @@ function renderTask() {
 
     const badge = document.getElementById("confidenceBadge");
     const dot = document.getElementById("confidenceDot");
-    const baseBadgeClasses = "inline-flex items-center gap-2.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border-2 leading-none";
-    const baseDotClasses = "w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shrink-0";
+    const baseBadgeClasses = "w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-full text-sm font-semibold border-2 leading-none";
+    const baseDotClasses = "w-3 h-3 rounded-full shrink-0";
 
     if (trial.displayedConfidence >= 90) {
         badge.className = `${baseBadgeClasses} bg-emerald-50 text-emerald-700 border-emerald-200`;
@@ -348,7 +395,8 @@ document.getElementById("nextTaskBtn").addEventListener("click", function () {
         knewAnswerBefore: currentSelection.knewAnswerBefore,
         correctnessRating: currentSelection.correctnessRating,
         userJudgedCorrect: currentSelection.userJudgedCorrect,
-        decisionTimeMs: decisionTimeMs
+        decisionTimeMs: decisionTimeMs,
+        synced: false
     });
 
     state.currentIndex += 1;
@@ -356,6 +404,7 @@ document.getElementById("nextTaskBtn").addEventListener("click", function () {
         state.completed = true;
     }
     saveState();
+    syncResults();
     renderCurrentScreen();
 });
 
@@ -402,19 +451,15 @@ async function renderEndScreen() {
         return;
     }
 
-    try {
-        await fetch(googleSheetsWebhookUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                participant: state.participant,
-                results: state.results
-            })
-        });
+    while (isSyncing) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+
+    const allSynced = await syncResults();
+    if (allSynced && state.results.every(r => r.synced)) {
         statusEl.textContent = "Twoje anonimowe wyniki zostały bezpiecznie zapisane. Możesz teraz zamknąć tę kartę.";
         statusEl.className = "text-sm text-emerald-700 font-medium";
-    } catch (err) {
+    } else {
         statusEl.textContent = "Wystąpił problem z automatycznym zapisem. Użyj przycisku poniżej, aby pobrać plik z wynikami.";
         statusEl.className = "text-sm text-amber-700 font-medium";
     }
@@ -422,8 +467,8 @@ async function renderEndScreen() {
 
 document.getElementById("downloadCsvBtn").addEventListener("click", function () {
     const headers = [
-        "ParticipantID", "BirthYear", "Gender", "Education", "AiUsage", "VerificationSkill",
-        "TiasWary", "TiasConfident", "TiasTrust", "TiasScore",
+        "ParticipantID", "BirthYear", "Gender", "Education", "AiUsage",
+        "TiasWary", "TiasConfident", "TiasTrust", "TiasScore", "Overthinking",
         "TrialIndex", "QuestionID", "ConditionCode", "IsFactuallyCorrect", "DisplayedConfidence",
         "SourceClicked", "VerificationTimeMs", "KnewAnswerBefore", "CorrectnessRating1to7", "UserJudgedCorrect", "DecisionTimeMs"
     ];
@@ -433,11 +478,11 @@ document.getElementById("downloadCsvBtn").addEventListener("click", function () 
         state.participant.gender,
         state.participant.education,
         state.participant.aiUsage,
-        state.participant.verificationSkill,
         state.participant.tiasWary,
         state.participant.tiasConfident,
         state.participant.tiasTrust,
         state.participant.tiasScore,
+        state.participant.overthinking,
         r.trialIndex,
         r.questionId,
         r.conditionCode,
